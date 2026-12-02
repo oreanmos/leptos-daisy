@@ -1,5 +1,5 @@
-//! The Oikonotes looks: four colour themes (`field`, `field-dark`, `almanac`,
-//! `darkroom`) with the Oikonotes colour roles.
+//! The Oikonotes looks: five colour themes (`field`, `field-dark`, `almanac`,
+//! `darkroom`, `eink`) with the Oikonotes colour roles.
 //!
 //! Values come from the owner-approved Oikonotes design system. Follow the
 //! Terminal pattern: inject [`LooksThemeStyles`] once near app root, then set
@@ -38,6 +38,8 @@ pub const FIELD_DARK_THEME_NAME: &str = "field-dark";
 pub const ALMANAC_THEME_NAME: &str = "almanac";
 /// `data-theme` id of the Darkroom look.
 pub const DARKROOM_THEME_NAME: &str = "darkroom";
+/// `data-theme` id of the Paper look for e-ink screens.
+pub const EINK_THEME_NAME: &str = "eink";
 
 /// Every Oikonotes role variable defined by each looks theme, beyond the
 /// daisyUI roles. Used by tests and by consumers that derive the same roles
@@ -329,7 +331,74 @@ pub const DARKROOM_THEME_CSS: &str = r#":root:has(input.theme-controller[value="
 }
 "#;
 
-/// Injects the four looks themes into the page.
+/// Raw CSS for the `eink` theme: pure black on white for e-ink panels.
+///
+/// Fixed values only (no tints): colour e-ink renders tinted grounds as a
+/// dithered grey that compresses contrast.
+pub const EINK_THEME_CSS: &str = r#":root:has(input.theme-controller[value="eink"]:checked),
+[data-theme="eink"] {
+  color-scheme: light;
+
+  /* daisyUI v5 roles */
+  --color-primary: #000000;
+  --color-primary-content: #ffffff;
+  --color-secondary: #e0e0e0;
+  --color-secondary-content: #000000;
+  --color-accent: #000000;
+  --color-accent-content: #ffffff;
+  --color-neutral: #000000;
+  --color-neutral-content: #ffffff;
+  --color-base-100: #ffffff;
+  --color-base-200: #ffffff;
+  --color-base-300: #e0e0e0;
+  --color-base-content: #000000;
+  --color-info: #1a3a8a;
+  --color-info-content: #ffffff;
+  --color-success: #145214;
+  --color-success-content: #ffffff;
+  --color-warning: #6b4200;
+  --color-warning-content: #ffffff;
+  --color-error: #9e0018;
+  --color-error-content: #ffffff;
+
+  /* daisyUI v5 tokens (radii come from the aesthetic) */
+  --border: 1.5px;
+  --depth: 0;
+  --noise: 0;
+
+  /* Oikonotes roles */
+  --color-base-content-muted: #222222;
+  --color-border: #000000;
+  --color-border-strong: #000000;
+  --color-link: #000000;
+  --color-suggestion: #f0f0f0;
+  --color-suggestion-rule: #000000;
+  --color-suggestion-content: #000000;
+  --color-app-1: #000000;
+  --color-app-1-tint: #ececec;
+  --color-app-2: #1a3a8a;
+  --color-app-2-tint: #ececec;
+  --color-app-3: #145214;
+  --color-app-3-tint: #ececec;
+  --color-app-4: #6b4200;
+  --color-app-4-tint: #ececec;
+  --color-app-5: #9e0018;
+  --color-app-5-tint: #ececec;
+  --color-app-6: #4a1a6b;
+  --color-app-6-tint: #ececec;
+  --color-chart-1: #000000;
+  --color-chart-2: #1a3a8a;
+  --color-chart-3: #9e0018;
+  --color-chart-4: #145214;
+  --color-chart-5: #6b4200;
+  --color-chart-6: #4a1a6b;
+  --color-chart-7: color-mix(in oklch, var(--color-chart-2) 65%, white);
+  --color-chart-8: color-mix(in oklch, var(--color-chart-4) 65%, white);
+  --shadow-overlay: 0 0 0 2px #000000;
+}
+"#;
+
+/// Injects the looks themes into the page.
 ///
 /// Place this once at app root, alongside `AestheticStyles`.
 #[component]
@@ -339,6 +408,7 @@ pub fn LooksThemeStyles(#[prop(attrs)] attrs: Vec<AnyAttribute>) -> impl IntoVie
         FIELD_DARK_THEME_CSS,
         ALMANAC_THEME_CSS,
         DARKROOM_THEME_CSS,
+        EINK_THEME_CSS,
     ]
     .join("\n");
     view! {
@@ -356,6 +426,7 @@ mod tests {
         (FIELD_DARK_THEME_NAME, FIELD_DARK_THEME_CSS),
         (ALMANAC_THEME_NAME, ALMANAC_THEME_CSS),
         (DARKROOM_THEME_NAME, DARKROOM_THEME_CSS),
+        (EINK_THEME_NAME, EINK_THEME_CSS),
     ];
 
     const DAISY_ROLES: &[&str] = &[
@@ -456,6 +527,38 @@ mod tests {
         assert!(ALMANAC_THEME_CSS.contains("color-scheme: light;"));
         assert!(FIELD_DARK_THEME_CSS.contains("color-scheme: dark;"));
         assert!(DARKROOM_THEME_CSS.contains("color-scheme: dark;"));
+        assert!(EINK_THEME_CSS.contains("color-scheme: light;"));
+    }
+
+    #[test]
+    fn eink_holds_e_ink_contrast() {
+        let css = EINK_THEME_CSS;
+        let c = |fg: &str, bg: &str| contrast(css, fg, bg);
+        assert!(c("--color-base-content", "--color-base-100") >= 18.0);
+        for bg in ["--color-base-100", "--color-base-200"] {
+            assert!(c("--color-base-content-muted", bg) >= 12.0, "muted on {bg}");
+        }
+        assert!(c("--color-link", "--color-base-100") >= 12.0);
+        assert!(c("--color-border-strong", "--color-base-100") >= 7.0);
+        for role in [
+            "primary",
+            "secondary",
+            "accent",
+            "neutral",
+            "info",
+            "success",
+            "warning",
+            "error",
+        ] {
+            let r = c(
+                &format!("--color-{role}-content"),
+                &format!("--color-{role}"),
+            );
+            assert!(r >= 7.0, "{role}-content on {role} is {r:.2}:1");
+        }
+        for bg in ["--color-base-100", "--color-base-200"] {
+            assert_eq!(hex_of(css, bg), [1.0, 1.0, 1.0], "{bg} is pure white");
+        }
     }
 
     #[test]

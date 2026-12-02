@@ -70,6 +70,7 @@ pub enum Aesthetic {
     Field,
     Almanac,
     Darkroom,
+    Eink,
 }
 
 const ALL: &[Aesthetic] = &[
@@ -86,6 +87,7 @@ const ALL: &[Aesthetic] = &[
     Aesthetic::Field,
     Aesthetic::Almanac,
     Aesthetic::Darkroom,
+    Aesthetic::Eink,
 ];
 
 impl Aesthetic {
@@ -105,6 +107,7 @@ impl Aesthetic {
             Self::Field => "field",
             Self::Almanac => "almanac",
             Self::Darkroom => "darkroom",
+            Self::Eink => "eink",
         }
     }
 
@@ -388,6 +391,26 @@ const TOKENS_DARKROOM: AestheticTokens = AestheticTokens {
     transition_card: "none",
 };
 
+const TOKENS_EINK: AestheticTokens = AestheticTokens {
+    font_heading: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif",
+    font_body: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif",
+    font_mono: "'JetBrains Mono', ui-monospace, monospace",
+    font_writing: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif",
+    font_numeric: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif",
+    radius_card: "0.375rem",
+    radius_btn: "0.375rem",
+    radius_input: "0.375rem",
+    radius_check: "0.25rem",
+    shadow_card: "none",
+    shadow_card_hover: "none",
+    row_height: "2.5rem",
+    spacing_page_x: "1.5rem",
+    spacing_page_y: "1.5rem",
+    spacing_section: "1.25rem",
+    border_card: "1.5px solid var(--color-border)",
+    transition_card: "none",
+};
+
 // ── Preset definitions ────────────────────────────────────────────
 
 const PRESETS: &[AestheticPreset] = &[
@@ -508,6 +531,15 @@ const PRESETS: &[AestheticPreset] = &[
         light_theme: Theme::Darkroom,
         tokens: TOKENS_DARKROOM,
     },
+    AestheticPreset {
+        id: "eink",
+        label: "Paper (e-ink)",
+        description: "For e-ink screens: black on white, strong borders, larger text, no motion",
+        daisy_theme: Some(Theme::Eink),
+        dark_theme: Theme::Eink,
+        light_theme: Theme::Eink,
+        tokens: TOKENS_EINK,
+    },
 ];
 
 #[cfg(test)]
@@ -516,7 +548,7 @@ mod tests {
 
     #[test]
     fn all_contains_every_variant() {
-        assert_eq!(Aesthetic::all().len(), 13);
+        assert_eq!(Aesthetic::all().len(), 14);
     }
 
     #[test]
@@ -580,7 +612,8 @@ mod tests {
                 "ink",
                 "field",
                 "almanac",
-                "darkroom"
+                "darkroom",
+                "eink"
             ]
         );
     }
@@ -598,6 +631,9 @@ mod tests {
             Aesthetic::Darkroom.preset().daisy_theme,
             Some(Theme::Darkroom)
         );
+        let e = Aesthetic::Eink.preset();
+        assert_eq!(e.daisy_theme, Some(Theme::Eink));
+        assert_eq!((e.light_theme, e.dark_theme), (Theme::Eink, Theme::Eink));
     }
 
     #[test]
@@ -626,7 +662,7 @@ mod tests {
 
     #[test]
     fn css_defines_every_token_for_the_looks() {
-        for id in ["field", "almanac", "darkroom"] {
+        for id in ["field", "almanac", "darkroom", "eink"] {
             let a: Aesthetic = id.parse().unwrap();
             let t = &a.preset().tokens;
             let css = crate::themes::aesthetic_css::AESTHETIC_CSS;

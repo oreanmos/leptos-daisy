@@ -268,6 +268,27 @@ pub const AESTHETIC_CSS: &str = r#"
   --transition-card: none;
 }
 
+/* ── Paper (e-ink) Aesthetic ─────────────────────────────── */
+[data-aesthetic="eink"] {
+  --font-heading: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-writing: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-numeric: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --radius-card: 0.375rem;
+  --radius-btn: 0.375rem;
+  --radius-input: 0.375rem;
+  --radius-check: 0.25rem;
+  --row-height: 2.5rem;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --spacing-page-x: 1.5rem;
+  --spacing-page-y: 1.5rem;
+  --spacing-section: 1.25rem;
+  --border-card: 1.5px solid var(--color-border);
+  --transition-card: none;
+}
+
 /* ── Typography rules ─────────────────────────────────── */
 body {
   font-family: var(--font-body);
