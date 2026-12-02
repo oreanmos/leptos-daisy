@@ -56,6 +56,8 @@ pub enum Theme {
     Almanac,
     /// Oikonotes Darkroom (dark).
     Darkroom,
+    /// Oikonotes Paper (e-ink, light).
+    Eink,
 }
 
 /// All variants in display order (matches daisyUI docs, custom themes last).
@@ -100,6 +102,7 @@ const ALL: &[Theme] = &[
     Theme::FieldDark,
     Theme::Almanac,
     Theme::Darkroom,
+    Theme::Eink,
 ];
 
 impl Theme {
@@ -146,6 +149,7 @@ impl Theme {
             Self::FieldDark => "field-dark",
             Self::Almanac => "almanac",
             Self::Darkroom => "darkroom",
+            Self::Eink => "eink",
         }
     }
 
@@ -182,7 +186,12 @@ impl Theme {
     pub fn is_custom(&self) -> bool {
         matches!(
             self,
-            Self::Terminal | Self::Field | Self::FieldDark | Self::Almanac | Self::Darkroom
+            Self::Terminal
+                | Self::Field
+                | Self::FieldDark
+                | Self::Almanac
+                | Self::Darkroom
+                | Self::Eink
         )
     }
 }
@@ -220,7 +229,7 @@ mod tests {
 
     #[test]
     fn all_contains_every_variant() {
-        assert_eq!(Theme::all().len(), 40);
+        assert_eq!(Theme::all().len(), 41);
     }
 
     #[test]
@@ -251,7 +260,7 @@ mod tests {
         let all = Theme::all();
         assert_eq!(all[35], Theme::Terminal);
         let tail: Vec<&str> = all[36..].iter().map(Theme::as_str).collect();
-        assert_eq!(tail, ["field", "field-dark", "almanac", "darkroom"]);
+        assert_eq!(tail, ["field", "field-dark", "almanac", "darkroom", "eink"]);
     }
 
     #[test]
@@ -260,6 +269,7 @@ mod tests {
         assert!(Theme::Darkroom.is_dark());
         assert!(!Theme::Field.is_dark());
         assert!(!Theme::Almanac.is_dark());
+        assert!(!Theme::Eink.is_dark());
     }
 
     #[test]
@@ -269,6 +279,7 @@ mod tests {
             Theme::FieldDark,
             Theme::Almanac,
             Theme::Darkroom,
+            Theme::Eink,
         ] {
             assert!(t.is_custom());
         }
