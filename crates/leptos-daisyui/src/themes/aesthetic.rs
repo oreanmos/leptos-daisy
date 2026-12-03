@@ -536,7 +536,7 @@ const PRESETS: &[AestheticPreset] = &[
         label: "Paper (e-ink)",
         description: "For e-ink screens: black on white, strong borders, larger text, no motion",
         daisy_theme: Some(Theme::Eink),
-        dark_theme: Theme::Eink,
+        dark_theme: Theme::EinkDark,
         light_theme: Theme::Eink,
         tokens: TOKENS_EINK,
     },
@@ -633,7 +633,10 @@ mod tests {
         );
         let e = Aesthetic::Eink.preset();
         assert_eq!(e.daisy_theme, Some(Theme::Eink));
-        assert_eq!((e.light_theme, e.dark_theme), (Theme::Eink, Theme::Eink));
+        assert_eq!(
+            (e.light_theme, e.dark_theme),
+            (Theme::Eink, Theme::EinkDark)
+        );
     }
 
     #[test]

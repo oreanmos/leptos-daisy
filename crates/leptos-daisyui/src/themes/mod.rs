@@ -13,9 +13,10 @@ pub use aesthetic_components::{AestheticShell, AestheticStyles};
 pub use aesthetic_css::AESTHETIC_CSS;
 pub use builtin::{Theme, UnknownThemeError};
 pub use looks::{
-    ALMANAC_THEME_CSS, ALMANAC_THEME_NAME, DARKROOM_THEME_CSS, DARKROOM_THEME_NAME, EINK_THEME_CSS,
-    EINK_THEME_NAME, FIELD_DARK_THEME_CSS, FIELD_DARK_THEME_NAME, FIELD_THEME_CSS,
-    FIELD_THEME_NAME, LooksThemeStyles, OIKONOTES_ROLE_VARS,
+    ALMANAC_THEME_CSS, ALMANAC_THEME_NAME, DARKROOM_THEME_CSS, DARKROOM_THEME_NAME,
+    EINK_DARK_THEME_CSS, EINK_DARK_THEME_NAME, EINK_THEME_CSS, EINK_THEME_NAME,
+    FIELD_DARK_THEME_CSS, FIELD_DARK_THEME_NAME, FIELD_THEME_CSS, FIELD_THEME_NAME,
+    LooksThemeStyles, OIKONOTES_ROLE_VARS,
 };
 pub use switching::{
     apply_aesthetic, apply_theme, apply_theme_id, is_valid_aesthetic_id, is_valid_theme_id,

@@ -40,6 +40,8 @@ pub const ALMANAC_THEME_NAME: &str = "almanac";
 pub const DARKROOM_THEME_NAME: &str = "darkroom";
 /// `data-theme` id of the Paper look for e-ink screens.
 pub const EINK_THEME_NAME: &str = "eink";
+/// `data-theme` value for the Paper dark theme.
+pub const EINK_DARK_THEME_NAME: &str = "eink-dark";
 
 /// Every Oikonotes role variable defined by each looks theme, beyond the
 /// daisyUI roles. Used by tests and by consumers that derive the same roles
@@ -398,6 +400,74 @@ pub const EINK_THEME_CSS: &str = r#":root:has(input.theme-controller[value="eink
 }
 "#;
 
+/// Raw CSS for the `eink-dark` theme: Paper's rules in white on black, for
+/// night reading on lit screens.
+///
+/// Fixed values only (no tints), like `eink`. Pure black grounds so OLED and
+/// front-lit e-ink stay dark; status colours are light enough to read on black.
+pub const EINK_DARK_THEME_CSS: &str = r#":root:has(input.theme-controller[value="eink-dark"]:checked),
+[data-theme="eink-dark"] {
+  color-scheme: dark;
+
+  /* daisyUI v5 roles */
+  --color-primary: #ffffff;
+  --color-primary-content: #000000;
+  --color-secondary: #3a3a3a;
+  --color-secondary-content: #ffffff;
+  --color-accent: #ffffff;
+  --color-accent-content: #000000;
+  --color-neutral: #ffffff;
+  --color-neutral-content: #000000;
+  --color-base-100: #000000;
+  --color-base-200: #000000;
+  --color-base-300: #3a3a3a;
+  --color-base-content: #ffffff;
+  --color-info: #a8c1ff;
+  --color-info-content: #000000;
+  --color-success: #9fe0a8;
+  --color-success-content: #000000;
+  --color-warning: #ffc970;
+  --color-warning-content: #000000;
+  --color-error: #ff9a9a;
+  --color-error-content: #000000;
+
+  /* daisyUI v5 tokens (radii come from the aesthetic) */
+  --border: 1.5px;
+  --depth: 0;
+  --noise: 0;
+
+  /* Oikonotes roles */
+  --color-base-content-muted: #dddddd;
+  --color-border: #ffffff;
+  --color-border-strong: #ffffff;
+  --color-link: #ffffff;
+  --color-suggestion: #1a1a1a;
+  --color-suggestion-rule: #ffffff;
+  --color-suggestion-content: #ffffff;
+  --color-app-1: #ffffff;
+  --color-app-1-tint: #1f1f1f;
+  --color-app-2: #a8c1ff;
+  --color-app-2-tint: #1f1f1f;
+  --color-app-3: #9fe0a8;
+  --color-app-3-tint: #1f1f1f;
+  --color-app-4: #ffc970;
+  --color-app-4-tint: #1f1f1f;
+  --color-app-5: #ff9a9a;
+  --color-app-5-tint: #1f1f1f;
+  --color-app-6: #d4b0ff;
+  --color-app-6-tint: #1f1f1f;
+  --color-chart-1: #ffffff;
+  --color-chart-2: #a8c1ff;
+  --color-chart-3: #ff9a9a;
+  --color-chart-4: #9fe0a8;
+  --color-chart-5: #ffc970;
+  --color-chart-6: #d4b0ff;
+  --color-chart-7: color-mix(in oklch, var(--color-chart-2) 65%, black);
+  --color-chart-8: color-mix(in oklch, var(--color-chart-4) 65%, black);
+  --shadow-overlay: 0 0 0 2px #ffffff;
+}
+"#;
+
 /// Injects the looks themes into the page.
 ///
 /// Place this once at app root, alongside `AestheticStyles`.
@@ -409,6 +479,7 @@ pub fn LooksThemeStyles(#[prop(attrs)] attrs: Vec<AnyAttribute>) -> impl IntoVie
         ALMANAC_THEME_CSS,
         DARKROOM_THEME_CSS,
         EINK_THEME_CSS,
+        EINK_DARK_THEME_CSS,
     ]
     .join("\n");
     view! {
@@ -427,6 +498,7 @@ mod tests {
         (ALMANAC_THEME_NAME, ALMANAC_THEME_CSS),
         (DARKROOM_THEME_NAME, DARKROOM_THEME_CSS),
         (EINK_THEME_NAME, EINK_THEME_CSS),
+        (EINK_DARK_THEME_NAME, EINK_DARK_THEME_CSS),
     ];
 
     const DAISY_ROLES: &[&str] = &[
@@ -528,6 +600,7 @@ mod tests {
         assert!(FIELD_DARK_THEME_CSS.contains("color-scheme: dark;"));
         assert!(DARKROOM_THEME_CSS.contains("color-scheme: dark;"));
         assert!(EINK_THEME_CSS.contains("color-scheme: light;"));
+        assert!(EINK_DARK_THEME_CSS.contains("color-scheme: dark;"));
     }
 
     #[test]
@@ -558,6 +631,40 @@ mod tests {
         }
         for bg in ["--color-base-100", "--color-base-200"] {
             assert_eq!(hex_of(css, bg), [1.0, 1.0, 1.0], "{bg} is pure white");
+        }
+    }
+
+    #[test]
+    fn eink_dark_holds_the_same_contrast_inverted() {
+        let css = EINK_DARK_THEME_CSS;
+        let c = |fg: &str, bg: &str| contrast(css, fg, bg);
+        assert!(c("--color-base-content", "--color-base-100") >= 18.0);
+        for bg in ["--color-base-100", "--color-base-200"] {
+            assert!(c("--color-base-content-muted", bg) >= 12.0, "muted on {bg}");
+            assert_eq!(hex_of(css, bg), [0.0, 0.0, 0.0], "{bg} is pure black");
+        }
+        assert!(c("--color-link", "--color-base-100") >= 12.0);
+        assert!(c("--color-border-strong", "--color-base-100") >= 7.0);
+        assert!(c("--color-suggestion-content", "--color-suggestion") >= 12.0);
+        for role in [
+            "primary",
+            "secondary",
+            "accent",
+            "neutral",
+            "info",
+            "success",
+            "warning",
+            "error",
+        ] {
+            let r = c(
+                &format!("--color-{role}-content"),
+                &format!("--color-{role}"),
+            );
+            assert!(r >= 7.0, "{role}-content on {role} is {r:.2}:1");
+        }
+        for role in ["info", "success", "warning", "error"] {
+            let r = c(&format!("--color-{role}"), "--color-base-100");
+            assert!(r >= 7.0, "{role} on black is {r:.2}:1");
         }
     }
 
