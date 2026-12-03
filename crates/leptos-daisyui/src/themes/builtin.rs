@@ -58,6 +58,8 @@ pub enum Theme {
     Darkroom,
     /// Oikonotes Paper (e-ink, light).
     Eink,
+    /// Oikonotes Paper dark (white on black).
+    EinkDark,
 }
 
 /// All variants in display order (matches daisyUI docs, custom themes last).
@@ -103,6 +105,7 @@ const ALL: &[Theme] = &[
     Theme::Almanac,
     Theme::Darkroom,
     Theme::Eink,
+    Theme::EinkDark,
 ];
 
 impl Theme {
@@ -150,6 +153,7 @@ impl Theme {
             Self::Almanac => "almanac",
             Self::Darkroom => "darkroom",
             Self::Eink => "eink",
+            Self::EinkDark => "eink-dark",
         }
     }
 
@@ -178,6 +182,7 @@ impl Theme {
                 | Self::Terminal
                 | Self::FieldDark
                 | Self::Darkroom
+                | Self::EinkDark
         )
     }
 
@@ -192,6 +197,7 @@ impl Theme {
                 | Self::Almanac
                 | Self::Darkroom
                 | Self::Eink
+                | Self::EinkDark
         )
     }
 }
@@ -229,7 +235,7 @@ mod tests {
 
     #[test]
     fn all_contains_every_variant() {
-        assert_eq!(Theme::all().len(), 41);
+        assert_eq!(Theme::all().len(), 42);
     }
 
     #[test]
@@ -260,7 +266,17 @@ mod tests {
         let all = Theme::all();
         assert_eq!(all[35], Theme::Terminal);
         let tail: Vec<&str> = all[36..].iter().map(Theme::as_str).collect();
-        assert_eq!(tail, ["field", "field-dark", "almanac", "darkroom", "eink"]);
+        assert_eq!(
+            tail,
+            [
+                "field",
+                "field-dark",
+                "almanac",
+                "darkroom",
+                "eink",
+                "eink-dark"
+            ]
+        );
     }
 
     #[test]
@@ -270,6 +286,7 @@ mod tests {
         assert!(!Theme::Field.is_dark());
         assert!(!Theme::Almanac.is_dark());
         assert!(!Theme::Eink.is_dark());
+        assert!(Theme::EinkDark.is_dark());
     }
 
     #[test]
@@ -280,6 +297,7 @@ mod tests {
             Theme::Almanac,
             Theme::Darkroom,
             Theme::Eink,
+            Theme::EinkDark,
         ] {
             assert!(t.is_custom());
         }
